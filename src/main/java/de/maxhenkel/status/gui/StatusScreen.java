@@ -4,7 +4,7 @@ import de.maxhenkel.status.Status;
 import de.maxhenkel.status.StatusClient;
 import de.maxhenkel.status.playerstate.Availability;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -68,14 +68,14 @@ public class StatusScreen extends StatusScreenBase {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
-        super.extractBackground(guiGraphics, i, j, f);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
         int x = guiLeft + 10;
         int y = guiTop + 7 + font.lineHeight + 7;
@@ -104,9 +104,9 @@ public class StatusScreen extends StatusScreenBase {
 
     private void renderIcon(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, boolean outline) {
         if (outline) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, OUTLINE, x - 1, y - 1, 0, 0, 18, 18, 32, 32);
+            guiGraphics.blit(GuiPipeline.TEXTURED, OUTLINE, x - 1, y - 1, 0, 0, 18, 18, 32, 32);
         }
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, 16, 16, 16, 16);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, 16, 16, 16, 16);
     }
 
 }

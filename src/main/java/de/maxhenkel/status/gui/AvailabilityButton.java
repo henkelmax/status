@@ -27,7 +27,7 @@ public class AvailabilityButton extends AbstractButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         active = !isAvailabilityActive();
         extractDefaultSprite(guiGraphics);
         extractDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
