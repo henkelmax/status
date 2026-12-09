@@ -19,5 +19,5 @@ processResources {
 }
 
 dependencies {
-    implementation "maven.modrinth:unplugged-afk:${unplugged_afk_version}"
+    compileOnly "maven.modrinth:unplugged-afk:${unplugged_afk_version}"
 }
