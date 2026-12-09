@@ -1,1 +1,1 @@
-- Updated to 26.4
+- Added support for Unplugged AFK

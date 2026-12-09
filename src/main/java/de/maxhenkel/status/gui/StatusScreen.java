@@ -3,6 +3,7 @@ package de.maxhenkel.status.gui;
 import de.maxhenkel.status.Status;
 import de.maxhenkel.status.StatusClient;
 import de.maxhenkel.status.playerstate.Availability;
+import de.maxhenkel.status.playerstate.States;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
@@ -48,11 +49,11 @@ public class StatusScreen extends StatusScreenBase {
         addRenderableWidget(neutral);
         y += height + 1;
 
-        StateButton recording = new StateButton(x, y, width, height, Component.translatable("message.status.recording"), "recording");
+        StateButton recording = new StateButton(x, y, width, height, Component.translatable("message.status.recording"), States.RECORDING);
         addRenderableWidget(recording);
         y += height + 1;
 
-        StateButton streaming = new StateButton(x, y, width, height, Component.translatable("message.status.streaming"), "streaming");
+        StateButton streaming = new StateButton(x, y, width, height, Component.translatable("message.status.streaming"), States.STREAMING);
         addRenderableWidget(streaming);
         y += height + 5;
 

@@ -1,9 +1,11 @@
 package de.maxhenkel.status.playerstate;
 
 import de.maxhenkel.status.Status;
+import de.maxhenkel.status.compatibility.UnpluggedAfk;
 import de.maxhenkel.status.events.PlayerEvents;
 import de.maxhenkel.status.net.PlayerStatePacket;
 import de.maxhenkel.status.net.PlayerStatesPacket;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -21,8 +23,8 @@ public class PlayerStateManager {
 
     public PlayerStateManager() {
         states = new ConcurrentHashMap<>();
-        PlayerEvents.PLAYER_LOGGED_OUT.register(this::removePlayer);
-        PlayerEvents.PLAYER_LOGGED_IN.register(this::notifyPlayer);
+        ServerPlayerEvents.LEAVE.register(this::onDisconnect);
+        ServerPlayerEvents.JOIN.register(this::onJoin);
         PlayerEvents.PLAYER_SLEEP.register(this::onSleep);
 
         ServerPlayNetworking.registerGlobalReceiver(PlayerStatePacket.PLAYER_STATE, (packet, context) -> {
@@ -32,6 +34,15 @@ public class PlayerStateManager {
             states.put(player.getUUID(), state);
             broadcastState(player.level().getServer(), state);
         });
+    }
+
+    private void onJoin(ServerPlayer player) {
+        // Unplugged AFK sets its state slightly after the JOIN event
+        player.level().getServer().schedule(player.level().getServer().wrapRunnable(() -> notifyPlayer(player)));
+    }
+
+    private void onDisconnect(ServerPlayer player) {
+        removePlayer(player);
     }
 
     private void onSleep(ServerPlayer player) {
@@ -71,10 +82,22 @@ public class PlayerStateManager {
     private void notifyPlayer(ServerPlayer player) {
         PlayerStatesPacket packet = new PlayerStatesPacket(states);
         ServerPlayNetworking.send(player, packet);
-        broadcastState(player.level().getServer(), new PlayerState(player.getUUID()));
+        PlayerState state;
+        if (UnpluggedAfk.isUnplugged(player.getUUID())) {
+            state = UnpluggedAfk.createUnpluggedState(player.getUUID());
+            states.put(player.getUUID(), state);
+        } else {
+            state = new PlayerState(player.getUUID());
+        }
+        broadcastState(player.level().getServer(), state);
     }
 
     private void removePlayer(ServerPlayer player) {
+        if (UnpluggedAfk.isUnplugged(player.getUUID())) {
+            // The state doesn't need to be removed when a player leaves for getting unplugged
+            // This also fixes an issue that the player disconnect event is fired after notifyPlayer
+            return;
+        }
         states.remove(player.getUUID());
         broadcastState(player.level().getServer(), new PlayerState(player.getUUID()));
     }
