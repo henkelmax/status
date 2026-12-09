@@ -119,6 +119,7 @@ public class ClientPlayerStateManager {
     private static final Identifier DND = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/dnd.png");
     private static final Identifier OPEN = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/open.png");
     private static final Identifier NO_AVAILABILITY = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/no_availability.png");
+    private static final Identifier UNPLUGGED = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/unplugged.png");
     private static final Identifier RECORDING = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/recording.png");
     private static final Identifier STREAMING = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/streaming.png");
     private static final Identifier NEUTRAL = Identifier.fromNamespaceAndPath(Status.MODID, "textures/icons/neutral.png");
@@ -129,13 +130,12 @@ public class ClientPlayerStateManager {
         if (state == null) {
             return null;
         }
-        if (state.getState().equals("recording")) {
-            return RECORDING;
-        } else if (state.getState().equals("streaming")) {
-            return STREAMING;
-        } else {
-            return NEUTRAL;
-        }
+        return switch (state.getState()) {
+            case States.UNPLUGGED -> UNPLUGGED;
+            case States.RECORDING -> RECORDING;
+            case States.STREAMING -> STREAMING;
+            default -> NEUTRAL;
+        };
     }
 
     @Nullable
